@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>เว็บกวนเพื่อน</title>
+    <style>
+        :root{--pink:#ff5ea8;--pink2:#ff86c1;--txt:#3b2b33;--muted:#7a6670;--card:#ffffffcc;}
+        *{box-sizing:border-box}
+        body{
+            margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;
+            font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;color:var(--txt);
+            background:
+                radial-gradient(1200px 700px at 20% 15%, #ffe9f2, transparent 60%),
+                radial-gradient(900px 600px at 85% 25%, #ffe0ef, transparent 55%),
+                linear-gradient(180deg, #fff7fb, #fff);
+        }
+        .app{width:min(520px,100%)}
+        .card{background:var(--card);backdrop-filter:blur(10px);border:1px solid rgba(255,94,168,.15);
+            border-radius:22px;padding:22px;box-shadow:0 12px 30px rgba(255,94,168,.18);}
+        h1,h2{text-align:center;margin:0 0 10px}
+        p{text-align:center;color:var(--muted);margin:8px 0;line-height:1.5}
+        .btn{
+            border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;color:#fff;
+            background:linear-gradient(135deg,var(--pink),var(--pink2));
+            box-shadow:0 10px 18px rgba(255,94,168,.22);
+        }
+        .btn.secondary{background:transparent;color:var(--pink);border:2px solid rgba(255,94,168,.35);box-shadow:none}
+        .center{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+        .hide{display:none}
+        .gift{width:160px;height:160px;border-radius:26px;margin:12px auto 14px;
+            background:linear-gradient(135deg,#ffd1e6,#fff);border:1px solid rgba(255,94,168,.22);
+            box-shadow:0 14px 26px rgba(255,94,168,.14);position:relative}
+        .gift:before{content:"";position:absolute;left:50%;top:0;width:28px;height:100%;
+            transform:translateX(-50%);background:rgba(255,94,168,.35);border-radius:18px}
+        .gift:after{content:"";position:absolute;top:46%;left:0;width:100%;height:28px;
+            transform:translateY(-50%);background:rgba(255,94,168,.35);border-radius:18px}
+        .pin{display:flex;gap:8px;justify-content:center;margin:14px 0 10px}
+        .pin input{width:44px;height:52px;font-size:22px;text-align:center;border-radius:14px;
+            border:2px solid rgba(255,94,168,.25);outline:none;background:rgba(255,255,255,.75)}
+        .pin input:focus{border-color:rgba(255,94,168,.65)}
+        .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+        .tile{width:47%;min-width:170px;padding:16px;text-align:center;cursor:pointer;
+            border-radius:18px;background:rgba(255,255,255,.75);border:1px solid rgba(255,94,168,.15)}
+        .tile b{display:block;margin-top:6px}
+        .note{white-space:pre-wrap;text-align:left;line-height:1.7;color:#4b3b43;
+            background:rgba(255,255,255,.75);border:1px solid rgba(255,94,168,.16);border-radius:18px;padding:14px}
+        .shake{animation:shake .35s}
+        @keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}
+            30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+        .small{font-size:13px}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="card">
+
+            <!-- หน้า 1: ຂອງຂວັນ -->
+            <section id="p-home">
+                <h1>ມີຂອງຂວັນໃຫ້ ອິອິ </h1>
+                <div class="gift"></div>
+                <p>ກົດປຸ່ມດ້ານລຸ່ມເພື່ອຮັບຂອງຂວັນ</p>
+                <div class="center">
+                    <button class="btn" id="goPin">ກົດຮັບຂອງຂວັນ</button>
+                </div>
+                <p class="small">ຖ້າບໍ່ກົດມຶງກາກ😆</p>
+            </section>
+
+            <!-- หน้า 2: ໃສ່ລະຫັດ -->
+            <section id="p-pin" class="hide">
+                <h2>ພິມລະຫັດ</h2>
+                <p class="small">ໃບ້ໃຫ້: ລະຫັດຄື <b id="hint"></b></p>
+
+                <div class="pin" id="pinWrap">
+                    <input inputmode="numeric" maxlength="1">
+                    <input inputmode="numeric" maxlength="1">
+                    <input inputmode="numeric" maxlength="1">
+                    <input inputmode="numeric" maxlength="1">
+                    <input inputmode="numeric" maxlength="1">
+                    <input inputmode="numeric" maxlength="1">
+                </div>
+
+                <p id="pinMsg" class="small" style="min-height:20px;"></p>
+
+                <div class="center">
+                    <button class="btn" id="submitPin">ຍືນຍັນ</button>
+                    <button class="btn secondary" id="backHome">ຍ້ອນກັບ</button>
+                </div>
+            </section>
+
+            <!-- หน้า 3: เมนู -->
+            <section id="p-menu" class="hide">
+                <h2>ເລືອກເມນູ</h2>
+                <p class="small">ເລືອກໄດ້…ແຕ່ເລືອກຜິດຈະບໍ່ມີແຟນ 😈</p>
+                <div class="row">
+                    <div class="tile" data-go="quiz">🎮 <b>ເກມຄຳຖາມ</b><span class="small">ຕອບໃຫ້ຖືກ</span></div>
+                    <div class="tile" data-go="letter">💌 <b>ຈົດໝາຍ</b><span class="small">ເປີດອ່ານກ່ອນ</span></div>
+                    <div class="tile" data-go="end">😈 <b>ສະເຫຼີຍ</b><span class="small">ຢາກພິມນະ</span></div>
+                    <div class="tile" data-go="end2">🙃 <b>ປຸ່ມຊ່ວຍພ້ຽນ</b><span class="small">ຊ່ວຍແທ້</span></div>
+                </div>
+                <div class="center" style="margin-top:14px;">
+                    <button class="btn secondary" id="backPin">ກັບໄປໜ້າລະຫັດ</button>
+                </div>
+            </section>
+
+            <!-- หน้า 4: Quiz -->
+            <section id="p-quiz" class="hide">
+                <h2>ຄຳຖາມ (1/1)</h2>
+                <p class="small">ປິນີ້ຊິມີແຟນບໍ?</p>
+                <div class="row">
+                    <button class="btn secondary" data-a="wrong" style="min-width:170px;">ບໍ່</button>
+                    <button class="btn secondary" data-a="wrong" style="min-width:170px;">ບໍ່ມີ</button>
+                    <button class="btn secondary" data-a="correct" style="min-width:170px;">ບໍ່ມີຫວັງ</button>
+                    <button class="btn secondary" data-a="wrong" style="min-width:170px;">ບໍ່ຮູ້</button>
+                </div>
+                <p id="quizMsg" class="small" style="min-height:24px;margin-top:10px;"></p>
+                <div class="center" style="margin-top:10px;">
+                    <button class="btn" id="goEndFromQuiz" style="display:none;">ໄປຕໍ່</button>
+                    <button class="btn secondary" id="backMenu1">ກັບໄປເມນູ</button>
+                </div>
+            </section>
+
+            <!-- หน้า 5: Letter -->
+            <section id="p-letter" class="hide">
+                <h2>ຈົດໝາຍຄົນໂສດ</h2>
+                <div class="note" id="letterBox"></div>
+                <div class="center" style="margin-top:12px;">
+                    <button class="btn secondary" id="backMenu2">ກັບໄປເມນູ</button>
+                </div>
+            </section>
+
+            <!-- หน้า 6: End (กวนๆ) -->
+            <section id="p-end" class="hide">
+                <h1 id="endTitle"></h1>
+                <p id="endText"></p>
+                <div class="center" style="margin-top:12px;">
+                    <button class="btn" id="restart">ເລີ່ມໃໝ່</button>
+                </div>
+            </section>
+
+            <!-- หน้า 7: End2 -->
+            <section id="p-end2" class="hide">
+                <h1>ຊ່ວຍພ້ຽນສຳເລັດ ✅</h1>
+                <p>…ຊ່ວຍໃຫ້ພ້ຽນ "ບໍ່ມີແຟນ" 5555555 😈</p>
+                <div class="center" style="margin-top:12px;">
+                    <button class="btn" id="restart2">ເລີ່ມໃໝ່</button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // ======= ปรับตรงนี้ได้ (สำหรับเปลี่ยนเป็นเว็บของคุณ) =======
+        const PASSWORD = "555555";      // รหัส 6 หลัก
+        const HINT = "555555";          // ใบ้รหัส
+        const LETTER =
+`mg 
+
+py ni c mi fan krn BD brrrr ku var dai wa tae pen py nar yrkk222. 
+py ni dai nahhhh loud houn parn ni leo mg lor leo pai jip saow dai lery 
+nok la ka ma hai mu som
+num nar hun la wa 55555555`;
+        const END_TITLE = "theuk tua leo aii sus 😝";
+        const END_TEXT  = "maeng sod dai neo dh lor parn ni eiei 😈";
+        // ============================================================
+
+        const pages = ["home","pin","menu","quiz","letter","end","end2"];
+        const $ = (id) => document.getElementById(id);
+
+        function show(name){
+            pages.forEach(p => $("p-"+p).classList.toggle("hide", p !== name));
+            window.scrollTo({top:0, behavior:"smooth"});
+        }
+
+        // Home
+        $("goPin").onclick = () => { $("hint").textContent = HINT; show("pin"); focusPin(0); };
+        $("backHome").onclick = () => show("home");
+
+        // PIN inputs
+        const pinInputs = Array.from($("pinWrap").querySelectorAll("input"));
+        function focusPin(i){ pinInputs[i].focus(); }
+        function getPin(){ return pinInputs.map(i=>i.value||"").join(""); }
+        function clearPin(){ pinInputs.forEach(i=>i.value=""); focusPin(0); }
+
+        pinInputs.forEach((inp, idx)=>{
+            inp.addEventListener("input", ()=>{
+                inp.value = inp.value.replace(/\D/g,"");
+                if(inp.value && idx < pinInputs.length-1) focusPin(idx+1);
+            });
+            inp.addEventListener("keydown",(e)=>{
+                if(e.key==="Backspace" && !inp.value && idx>0) focusPin(idx-1);
+            });
+        });
+
+        $("submitPin").onclick = () => {
+            const msg = $("pinMsg");
+            if(getPin() === PASSWORD){
+                msg.textContent = "kod dd buk sus 😈";
+                msg.style.color = "#2f7a45";
+                setTimeout(()=>show("menu"), 350);
+            }else{
+                msg.textContent = "haek ta bg dae la hut na";
+                msg.style.color = "#b13b59";
+                $("pinWrap").classList.remove("shake"); void $("pinWrap").offsetWidth; $("pinWrap").classList.add("shake");
+                clearPin();
+            }
+        };
+        $("backPin").onclick = () => show("pin");
+
+        // Menu tiles
+        document.querySelectorAll(".tile").forEach(t=>{
+            t.onclick = () => {
+                const go = t.getAttribute("data-go");
+                if(go === "letter") $("letterBox").textContent = LETTER;
+                if(go === "end"){ $("endTitle").textContent = END_TITLE; $("endText").textContent = END_TEXT; }
+                show(go);
+            };
+        });
+
+        // Quiz
+        const quizMsg = $("quizMsg");
+        const goEnd = $("goEndFromQuiz");
+        document.querySelectorAll("#p-quiz button[data-a]").forEach(b=>{
+            b.onclick = ()=>{
+                if(b.getAttribute("data-a")==="correct"){
+                    quizMsg.textContent = "yar fao yrm phae!";
+                    quizMsg.style.color = "#2f7a45";
+                    goEnd.style.display="inline-block";
+                }else{
+                    quizMsg.textContent = "theuk thung mod 555555 😈";
+                    quizMsg.style.color = "#b13b59";
+                }
+            };
+        });
+        goEnd.onclick = ()=>{
+            $("endTitle").textContent = END_TITLE;
+            $("endText").textContent = END_TEXT;
+            show("end");
+        };
+        $("backMenu1").onclick = () => show("menu");
+        $("backMenu2").onclick = () => show("menu");
+
+        // Restart
+        $("restart").onclick = () => { $("pinMsg").textContent=""; quizMsg.textContent=""; goEnd.style.display="none"; clearPin(); show("home"); };
+        $("restart2").onclick = $("restart").onclick;
+    </script>
+</body>
+</html>
